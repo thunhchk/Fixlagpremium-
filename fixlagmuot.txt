@@ -1,0 +1,73 @@
+-- SCRIPT FIX LAG MẠNH NHẤT + HIỂN THỊ FPS
+-- Chạy được trong mọi game Roblox nếu dùng môi trường hợp pháp
+
+-------------------
+-- GIẢM LAG TỐI ĐA
+-------------------
+
+-- Giảm chất lượng render
+settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+settings().Rendering.MeshPartDetailLevel = Enum.MeshPartDetailLevel.Level04
+
+-- Tắt bóng & chỉnh sáng
+game.Lighting.GlobalShadows = false
+game.Lighting.FogEnd = 1e9
+game.Lighting.Brightness = 1
+game.Lighting.OutdoorAmbient = Color3.new(1, 1, 1)
+
+-- Tắt hiệu ứng ánh sáng
+for _, v in pairs(game.Lighting:GetChildren()) do
+    if v:IsA("PostEffect") or v:IsA("BloomEffect") or v:IsA("SunRaysEffect") or v:IsA("ColorCorrectionEffect") then
+        v.Enabled = false
+    end
+end
+
+-- Tắt toàn bộ hiệu ứng và giảm chi tiết vật thể
+for _, obj in pairs(workspace:GetDescendants()) do
+    if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Smoke") or obj:IsA("Fire") then
+        obj.Enabled = false
+    elseif obj:IsA("Texture") or obj:IsA("Decal") then
+        obj.Transparency = 1
+    elseif obj:IsA("MeshPart") or obj:IsA("Part") then
+        obj.Material = Enum.Material.Plastic
+        obj.Reflectance = 0
+        obj.Color = Color3.fromRGB(200, 200, 200)
+    elseif obj:IsA("SpecialMesh") then
+        obj:Destroy()
+    end
+end
+
+-- Giảm hiệu ứng nước
+workspace.Terrain.WaterWaveSize = 0
+workspace.Terrain.WaterWaveSpeed = 0
+workspace.Terrain.WaterReflectance = 0
+workspace.Terrain.WaterTransparency = 1
+
+-------------------
+-- HIỂN THỊ FPS
+-------------------
+local ScreenGui = Instance.new("ScreenGui")
+local TextLabel = Instance.new("TextLabel")
+
+ScreenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+TextLabel.Parent = ScreenGui
+
+TextLabel.Size = UDim2.new(0, 200, 0, 50)
+TextLabel.Position = UDim2.new(0, 10, 0, 10)
+TextLabel.BackgroundTransparency = 1
+TextLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+TextLabel.TextSize = 20
+TextLabel.Font = Enum.Font.Code
+TextLabel.TextStrokeTransparency = 0.5
+
+local RunService = game:GetService("RunService")
+local lastTime = tick()
+
+RunService.RenderStepped:Connect(function()
+    local currentTime = tick()
+    local fps = math.floor(1 / (currentTime - lastTime))
+    lastTime = currentTime
+    TextLabel.Text = "FPS: " .. fps
+end)
+
+print("✅ FIX LAG mạnh nhất + hiện FPS đã bật!")
